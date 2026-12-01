@@ -1,0 +1,10 @@
+.env
+.idea/
+.ensime
+.ensime_cache/
+.DS_Store
+data/
+input/
+input.txt
+output/
+/2020/2020/
