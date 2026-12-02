@@ -1,42 +1,43 @@
+:- use_module(library(clpfd)).
+:- use_module(library(pio)).
+:- use_module(library(dcg/basics)).
+
+:- initialization(main, main).
+
 main :-
-    stream_lines(user_input, Program),
-    calculate(Program, P1),
+    phrase_from_stream(colors(Program), user_input),
+    cost(r, Program, P1),
+    sort_colors(Program, Sorted),
+    cost(r, Sorted, P2),
 
-    maplist(with_order, Program, ProgramWithOrder),
-    keysort(ProgramWithOrder, SortedWithOrderAsc),
-    reverse(SortedWithOrderAsc, SortedWithOrder),
-    maplist([_-V, V]>>true, SortedWithOrder, Sorted),
+    format('Part 1: ~w~n', [P1]),
+    format('Part 2: ~w~n', [P2]).
 
-    calculate(Sorted, P2),
+distance(X, Y, D) :-
+    D #>= 1, D #=< 6,
+    next(X, Xn),
+    ( Xn = Y, D=1
+    ; D #= Dn + 1, distance(Xn, Y, Dn)
+    ).
 
-    format('~w~n', [P1]),
-    format('~w~n', [P2]).
+sort_colors(Program, Sorted) :-
+    findall(C, (member(C, [r, v, b, g, y, o]), member(C, Program)), Sorted).
 
-  calculate(Program, Distance) :-
-    append(ProgramWithoutLast, [_], Program),
-    foldl(next, [r  |ProgramWithoutLast], Program, 0, Distance).
+cost(_, [], 0).
+cost(C, [T|Ts], D) :-
+    distance(C, T, D1),
+    cost(T, Ts, D2),
+    D #= D1 + D2.
 
+next(r, o).
+next(o, y).
+next(y, g).
+next(g, b).
+next(b, v).
+next(v, r).
 
-next(CurrentColor, TargetColor, DistanceIn, Distance) :-
-    ( CurrentColor == TargetColor
-    -> Step is 6
-    ; index(TargetColor, TargetIndex),
-      index(CurrentColor, CurrentIndex),
-      Step is (TargetIndex - CurrentIndex) mod 6
-    ),
-    Distance is DistanceIn + Step.
+colors([C|Cs]) --> color(C), colors(Cs).
+colors([]) --> blanks.
 
-  with_order(Color, Order-Color) :-
-    index(Color, Order).
-
-index(o, 1).
-index(y, 2).
-index(g, 3).
-index(b, 4).
-index(v, 5).
-index(r, 6).
-
-stream_lines(In, Chars) :-
-    read_line_to_string(In, Str),
-    string_chars(Str, Chars).
+color(C) --> [Code], { char_code(C, Code) }.
 

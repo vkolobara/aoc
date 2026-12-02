@@ -1,23 +1,26 @@
+:- use_module(library(pio)).
+:- use_module(library(dcg/basics)).
+
+:- initialization(main, main).
+
 main :-
-  stream_lines(user_input, Numbers),
+    phrase_from_stream(numbers(Numbers), user_input),
 
-  msort(Numbers, SortedNumbers),
-  clumped(SortedNumbers, Counts),
+    msort(Numbers, SortedNumbers),
+    clumped(SortedNumbers, NumberCounts),
 
-  transpose_pairs(Counts, Transposed),
-  keysort(Transposed, SortedAsc),
-  reverse(SortedAsc, SortedDesc),
+    transpose_pairs(NumberCounts, CountNumbers),
+    pairs_values(CountNumbers, SortedAsc),
+    reverse(SortedAsc, SortedDesc),
 
-  calculate(SortedDesc, R1),
-  calculate(SortedAsc, R2),
-  
-  format('~w~n~w~n', [R1, R2]).
+    calculate(SortedDesc, P1),
+    calculate(SortedAsc, P2),
 
-calculate([_-F, _-S, _-T | _], R) :-
-  R is F * S * T.
+    format('Part 1: ~w~n', [P1]),
+    format('Part 2: ~w~n', [P2]).
 
-stream_lines(In, Lines) :-
-  read_string(In, _, Str),
-  split_string(Str, "\n", "\n", LinesStr),
-  maplist(atom_number, LinesStr, Lines).
+calculate([A, B, C  |_], P) :-
+    P is A*B*C.
 
+numbers([N|Ns]) --> integer(N), eol, !, numbers(Ns).
+numbers([]) --> blanks.
